@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Poker Tournament Tracker</title>
+    <meta name="description" content="Track your poker tournament buy-ins and results">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-coins"></i> Poker Tracker</h1>
+            <p class="subtitle">Track your tournament results</p>
+        </header>
+
+        <!-- Stats Summary -->
+        <div class="stats-summary">
+            <div class="stat-card">
+                <div class="stat-value" id="total-tournaments">0</div>
+                <div class="stat-label">Tournaments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="total-buyins">$0</div>
+                <div class="stat-label">Total Buy-ins</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="total-profits">$0</div>
+                <div class="stat-label">Net Profit</div>
+            </div>
+        </div>
+
+        <!-- Add Tournament Form -->
+        <section class="form-section">
+            <h2><i class="fas fa-plus-circle"></i> Add Tournament</h2>
+            <form id="tournament-form">
+                <div class="form-group">
+                    <label for="tournament-name"><i class="fas fa-trophy"></i> Tournament Name</label>
+                    <input type="text" id="tournament-name" placeholder="e.g., WSOP Main Event" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="date"><i class="fas fa-calendar"></i> Date</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="location"><i class="fas fa-map-marker-alt"></i> Location</label>
+                        <input type="text" id="location" placeholder="e.g., Las Vegas">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="buyin"><i class="fas fa-dollar-sign"></i> Buy-in ($)</label>
+                        <input type="number" id="buyin" min="0" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prize"><i class="fas fa-money-bill-wave"></i> Prize ($)</label>
+                        <input type="number" id="prize" min="0" step="0.01" placeholder="0.00">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="notes"><i class="fas fa-sticky-note"></i> Notes</label>
+                    <textarea id="notes" rows="3" placeholder="Any additional notes..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i> Save Tournament
+                </button>
+            </form>
+        </section>
+
+        <!-- Tournament List -->
+        <section class="list-section">
+            <h2><i class="fas fa-history"></i> Tournament History</h2>
+            <div class="controls">
+                <button id="clear-all" class="btn-danger">
+                    <i class="fas fa-trash"></i> Clear All
+                </button>
+                <div class="filter-group">
+                    <label for="sort-by">Sort by:</label>
+                    <select id="sort-by">
+                        <option value="date-desc">Date (Newest)</option>
+                        <option value="date-asc">Date (Oldest)</option>
+                        <option value="buyin-desc">Buy-in (High to Low)</option>
+                        <option value="profit-desc">Profit (High to Low)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="tournament-list" class="tournament-list">
+                <!-- Tournament items will be inserted here -->
+                <div class="empty-state">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>No tournaments recorded yet.</p>
+                    <p>Add your first tournament above!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Data stored locally on your device</p>
+            <p class="footer-note">Add to Home Screen for full app experience</p>
+        </footer>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Tournament</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-name">Tournament Name</label>
+                    <input type="text" id="edit-name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-date">Date</label>
+                        <input type="date" id="edit-date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-location">Location</label>
+                        <input type="text" id="edit-location">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-buyin">Buy-in ($)</label>
+                        <input type="number" id="edit-buyin" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-prize">Prize ($)</label>
+                        <input type="number" id="edit-prize" min="0" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-notes">Notes</label>
+                    <textarea id="edit-notes" rows="3"></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel close-modal">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Register service worker for PWA
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed:', err));
+        }
+
+        // Set today's date as default
+        window.addEventListener('load', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').value = today;
+            document.getElementById('edit-date').value = today;
+        });
+    </script>
+</body>
+</html>
